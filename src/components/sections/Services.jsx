@@ -96,7 +96,7 @@ const Services = () => {
                                     <h3
                                         className={`font-serif text-2xl md:text-4xl leading-tight mb-4 transition-colors duration-500 ${activeIndex === index
                                             ? 'text-white'
-                                            : 'text-[#111111] opacity-60 absolute bottom-8 start-8 text-xl md:text-2xl whitespace-nowrap lg:bottom-10 lg:-rotate-90 lg:origin-left lg:translate-x-[-50%] lg:rtl:rotate-90 lg:rtl:origin-right lg:rtl:translate-x-[50%]'
+                                            : 'text-[#111111] opacity-60 absolute bottom-8 inset-x-8 text-xl md:text-2xl whitespace-nowrap overflow-hidden text-ellipsis lg:inset-x-auto lg:left-1/2 lg:-translate-x-1/2 lg:bottom-10 lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-2xl lg:overflow-visible'
                                             }`}
                                     >
                                         {service.name}

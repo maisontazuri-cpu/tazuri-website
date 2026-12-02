@@ -66,7 +66,7 @@ const Contact = () => {
             </div>
 
             <div className="container px-6 relative z-10 max-w-6xl mx-auto">
-                <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+                <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-16 lg:gap-24 items-start">
 
                     {/* Left Column: The Invitation */}
                     <div className="space-y-12 pt-10">
@@ -74,7 +74,7 @@ const Contact = () => {
                             <span className="text-[#8ba888] uppercase tracking-[0.3em] text-xs font-bold mb-6 block">
                                 {c.kicker}
                             </span>
-                            <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif leading-[0.9] mb-8">
+                            <h2 className="text-5xl md:text-7xl font-serif leading-[0.9] mb-8 break-words">
                                 {c.title1} <br />
                                 <span className="italic text-[#8ba888]">{c.title2}</span>
                             </h2>
