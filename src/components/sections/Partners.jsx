@@ -1,7 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useLang } from '../../i18n/LangContext';
 
 const Partners = () => {
+    const { t } = useLang();
     return (
         <section id="partners" className="bg-[#fcfcf9] py-24 md:py-40 relative overflow-hidden">
             <div className="container px-6 md:px-8 relative z-10">
@@ -14,7 +16,7 @@ const Partners = () => {
                         transition={{ duration: 0.6 }}
                         className="text-[#8ba888] uppercase tracking-[0.3em] text-xs font-bold mb-4 block"
                     >
-                        Building Empires Together
+                        {t.partners.kicker}
                     </motion.span>
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
@@ -22,7 +24,7 @@ const Partners = () => {
                         transition={{ duration: 0.6, delay: 0.2 }}
                         className="text-4xl md:text-7xl font-serif text-[#111111]"
                     >
-                        Elite <span className="italic text-[#8ba888]">Bannermen</span>
+                        {t.partners.title1} <span className="italic text-[#8ba888]">{t.partners.title2}</span>
                     </motion.h2>
                 </div>
 
@@ -34,7 +36,7 @@ const Partners = () => {
                             {/* The Logos Image */}
                             <img
                                 src="/assets/Clients.webp"
-                                alt="Success Partners"
+                                alt={t.partners.alt}
                                 className="w-full h-auto object-contain relative z-20 grayscale group-hover:grayscale-0 transition-all duration-700 ease-in-out scale-100 group-hover:scale-105"
                             />
 

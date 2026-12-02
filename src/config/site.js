@@ -5,7 +5,8 @@ export const EMAIL = 'Voyage@tazuri.net';
 export const ADDRESS = '12 El-Fareek Mahmoud Shoukry St, Kobry El Kobba, Heliopolis, Cairo';
 export const HOURS = 'Sat – Thu · 9:00 am – 7:00 pm';
 
-const WA_BASE = 'https://wa.me/201505901225';
+export const WA_NUMBER = '201505901225';
+const WA_BASE = `https://wa.me/${WA_NUMBER}`;
 export const waLink = (text) => `${WA_BASE}?text=${encodeURIComponent(text)}`;
 export const WA_CONSULT = waLink("Hi Tazuri, I'd like a free consultation for my brand");
 export const WA_TALK = waLink("Hi Tazuri, I'd like to talk about my brand");

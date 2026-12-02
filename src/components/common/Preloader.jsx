@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLang } from '../../i18n/LangContext';
 
 const Preloader = ({ onFinish }) => {
+    const { t } = useLang();
     const [percent, setPercent] = useState(0);
     const [phase, setPhase] = useState('loading'); // loading, bursting, finished
 
@@ -15,7 +17,7 @@ const Preloader = ({ onFinish }) => {
                     setTimeout(onFinish, 800);
                     return 100;
                 }
-                return p + 1;
+                return p + 2;
             });
         }, 12);
         return () => clearInterval(timer);
@@ -91,7 +93,7 @@ const Preloader = ({ onFinish }) => {
 
                     <div className="mt-10 flex flex-col items-center gap-4">
                         <span className="text-white/40 text-[11px] uppercase tracking-[1.2em] font-black italic">
-                            {percent < 100 ? "Syncing Creation" : "Vision Primed"}
+                            {percent < 100 ? t.preloader.loading : t.preloader.done}
                         </span>
                         <span className="text-white font-serif italic text-5xl tracking-tighter">
                             {percent}%

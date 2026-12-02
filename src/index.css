@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Outfit:wght@100;300;400;500;600;700;800;900&display=swap');
 
 @theme {
@@ -178,3 +179,12 @@ html {
 .shadow-inner {
   box-shadow: inset 0 0 100px rgba(0,0,0,0.1);
 }
+
+/* ---------- Arabic (RTL) ---------- */
+html[lang="ar"] body { font-family: "Tajawal", "Outfit", sans-serif; }
+html[lang="ar"] .font-serif,
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-family: "Amiri", "Cormorant Garamond", serif; }
+/* Arabic letters must stay connected: no letter-spacing, no caps transform */
+html[lang="ar"] * { letter-spacing: 0 !important; text-transform: none !important; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { line-height: 1.25 !important; }
+html[lang="ar"] .italic { font-style: normal; }

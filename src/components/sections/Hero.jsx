@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { WA_CONSULT } from '../../config/site';
+import { useLang, LangSwitcher } from '../../i18n/LangContext';
 
 const Hero = () => {
+    const { t, wa } = useLang();
     return (
-        <section className="relative h-[100dvh] min-h-[600px] w-full flex flex-col items-center bg-[#fcfcf9] overflow-hidden">
+        <section className="relative min-h-[100dvh] w-full flex flex-col items-center bg-[#fcfcf9] overflow-hidden">
 
             {/* 1. THE DRAMATIC BACKDROP */}
             <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -23,8 +24,10 @@ const Hero = () => {
                 </motion.div>
             </div>
 
+            <LangSwitcher className="absolute top-4 end-4 z-30 bg-white/70 backdrop-blur rounded-full p-1 shadow-sm" />
+
             {/* 2. THE CONTENT HUB */}
-            <div className="relative z-10 w-full h-full flex flex-col items-center justify-center gap-6 px-4 max-w-[1500px] mx-auto md:justify-between md:pt-10 md:pb-6 lg:pt-6">
+            <div className="relative z-10 w-full min-h-[100dvh] flex flex-col items-center justify-center gap-6 px-4 py-10 md:py-0 max-w-[1500px] mx-auto md:justify-between md:pt-10 md:pb-6 lg:pt-6">
 
                 {/* TOP: Floating Logo Anchor */}
                 <motion.div
@@ -57,18 +60,20 @@ const Hero = () => {
                         transition={{ delay: 0.5, duration: 1 }}
                         className="text-5xl sm:text-8xl md:text-[100px] lg:text-[90px] xl:text-[115px] font-serif leading-[0.8] tracking-tighter premium-gradient-text uppercase select-none w-full"
                     >
-                        Your Northern Star.<br />
-                        <span className="italic text-[#8ba888]">Beyond The Lands Of Creations.</span>
+                        {t.hero.line1}<br />
+                        <span className="italic text-[#8ba888]">{t.hero.line2}</span>
                     </motion.h1>
 
                     <div className="space-y-4 md:space-y-6">
                         <p className="max-w-xl md:max-w-3xl mx-auto text-dark text-xl md:text-2xl lg:text-xl font-serif italic leading-tight px-4 opacity-90">
-                            "Every Empire Begins with a Prophecy. <br className="hidden md:block" /> Every heritage begins with a legacy."
+                            "{t.hero.quote1} <br className="hidden md:block" /> {t.hero.quote2}"
                         </p>
+
+                        <p className="max-w-2xl mx-auto text-dark/70 text-base md:text-lg leading-relaxed px-4">{t.hero.tagline}</p>
 
                         <div className="flex items-center justify-center gap-4 md:gap-10 opacity-30">
                             <div className="w-16 md:w-32 h-px bg-[#8ba888]" />
-                            <span className="text-[10px] md:text-xs uppercase tracking-[1.5em] text-[#8ba888] font-black italic">HERITAGE</span>
+                            <span className="text-[10px] md:text-xs uppercase tracking-[1.5em] text-[#8ba888] font-black italic">{t.hero.heritage}</span>
                             <div className="w-16 md:w-32 h-px bg-[#8ba888]" />
                         </div>
                     </div>
@@ -79,20 +84,20 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1 }}
-                    className="shrink-0 pb-6 w-full flex flex-col items-center gap-3 relative z-10"
+                    className="shrink-0 pb-6 w-full flex flex-col md:flex-row md:justify-center items-center gap-3 relative z-10"
                 >
                     <a
-                        href={WA_CONSULT}
+                        href={wa(t.waConsult)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-6 py-4 md:px-12 md:py-4 rounded-full border border-[#8ba888] text-[#0a0a0a] hover:bg-[#8ba888] hover:text-white transition-colors duration-500 w-full md:w-auto flex justify-center items-center gap-3 text-lg md:text-[13px] tracking-[0.2em] font-medium uppercase"
+                        className="px-6 py-4 md:px-12 md:py-4 rounded-full bg-[#8ba888] text-white hover:bg-[#0a0a0a] shadow-xl transition-colors duration-500 w-full md:w-auto flex justify-center items-center gap-3 text-lg md:text-[13px] tracking-[0.2em] font-medium uppercase"
                     >
                         <MessageCircle size={20} />
-                        Free Consultation
+                        {t.hero.consult}
                     </a>
                     <a
                         href="#vision"
-                        className="group relative px-6 py-5 md:px-12 md:py-4 bg-[#0a0a0a] hover:bg-[#8ba888] rounded-full transition-colors duration-500 shadow-xl hover:shadow-2xl hover:shadow-[#8ba888]/20 w-full md:w-auto flex justify-center overflow-hidden"
+                        className="group relative hidden md:flex px-6 py-5 md:px-12 md:py-4 bg-[#0a0a0a] hover:bg-[#8ba888] rounded-full transition-colors duration-500 shadow-xl hover:shadow-2xl hover:shadow-[#8ba888]/20 w-full md:w-auto justify-center overflow-hidden"
                     >
                         {/* Shimmer Effect */}
                         <motion.div
@@ -101,13 +106,13 @@ const Hero = () => {
                             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                         />
                         <span className="relative z-10 flex items-center justify-center gap-3 text-lg md:text-[13px] text-white tracking-[0.2em] font-medium uppercase transition-colors">
-                            Enter The Realm
-                            <ArrowRight size={22} className="transition-transform duration-300 group-hover:translate-x-1" />
+                            {t.hero.enter}
+                            <ArrowRight size={22} className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180" />
                         </span>
                     </a>
 
                     {/* Minimal bridge line */}
-                    <div className="w-px h-6 md:h-16 bg-gradient-to-b from-[#8ba888]/60 to-transparent mt-4 md:mt-8" />
+                    
                 </motion.div>
 
             </div>

@@ -1,70 +1,22 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Target, Sparkles, Code2, ShieldCheck, Palette, Lightbulb, ArrowUpRight, BookOpen, Megaphone, Star } from 'lucide-react';
-import FlipbookModal from '../common/FlipbookModal';
+import { Target, Sparkles, Code2, Palette, Lightbulb, ArrowUpRight, BookOpen, Megaphone, Star, MapPinned, Check, MessageCircle } from 'lucide-react';
+import { useLang } from '../../i18n/LangContext';
+import FlipbookModal from '../common/LazyFlipbook';
 
 const Services = () => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isFlipbookOpen, setIsFlipbookOpen] = useState(false);
 
-    const services = [
-        {
-            id: "01",
-            name: "Brand Authority program",
-            icon: <Target />,
-            img: "services/Digital-Marketing.webp",
-            desc: "Data-driven strategies that don't just reach audiences, but resonate with them. We turn clicks into loyal communities."
-        },
-        {
-            id: "02",
-            name: "Holly wood working Day",
-            icon: <Sparkles />,
-            img: "services/Media-Production.webp",
-            desc: "Cinematic storytelling that captures the essence of your brand. From concept to final cut, we create visual masterpieces."
-        },
-        {
-            id: "03",
-            name: "DevOps Architecture",
-            icon: <Code2 />,
-            img: "services/Software-Solutions.webp",
-            desc: "Robust, scalable, and beautiful code. We build the digital infrastructure that powers your business growth."
-        },
-        {
-            id: "04",
-            name: "Elite Brand identity system",
-            icon: <ShieldCheck />,
-            img: "services/Public-Relations---PR.webp",
-            desc: "Crafting and protecting your narrative. We build bridges between your brand and the public with strategic communication."
-        },
-        {
-            id: "05",
-            name: "Elite Transformation",
-            icon: <Palette />,
-            img: "services/Branding.webp",
-            desc: "More than a logo. We forge identities that stand the test of time and speak volumes without saying a word."
-        },
-        {
-            id: "06",
-            name: "Luxury market Domination strategy",
-            icon: <Lightbulb />,
-            img: "services/Business-Development.webp",
-            desc: "Strategic growth hacking. We identify opportunities and unlock new revenue streams for sustainable expansion."
-        },
-        {
-            id: "07",
-            name: "media tabloid exposure",
-            icon: <Megaphone />,
-            img: "services/Offline-Marketing.webp",
-            desc: "Transforming physical spaces and traditional media into powerful touchpoints that drive real-world engagement."
-        },
-        {
-            id: "08",
-            name: "Entry luxury",
-            icon: <Star />,
-            img: "services/Events-Planning.webp",
-            desc: "Architecting unforgettable experiences. We design, manage, and execute events that leave a lasting impact."
-        }
-    ];
+    const { t, wa } = useLang();
+    const icons = [<Target />, <Sparkles />, <Code2 />, <Megaphone />, <Palette />, <Lightbulb />, <MapPinned />, <Star />];
+    const imgs = ["services/Digital-Marketing.webp", "services/Media-Production.webp", "services/Software-Solutions.webp", "services/Public-Relations---PR.webp", "services/Branding.webp", "services/Business-Development.webp", "services/Offline-Marketing.webp", "services/Events-Planning.webp"];
+    const services = t.services.list.map((d, i) => ({
+        ...d,
+        id: String(i + 1).padStart(2, '0'),
+        icon: icons[i],
+        img: imgs[i],
+    }));
 
     return (
         <section id="services" className="bg-[#fcfcf9] py-24 md:py-40 relative overflow-hidden">
@@ -74,12 +26,13 @@ const Services = () => {
                 <div className="mb-20 md:mb-32 flex flex-col md:flex-row md:items-end justify-between gap-8">
                     <div className="max-w-4xl">
                         <span className="text-[#8ba888] uppercase tracking-[0.3em] text-xs font-bold mb-6 block">
-                            our legacy
+                            {t.services.kicker}
                         </span>
                         <h2 className="text-5xl md:text-8xl font-serif text-[#111111] leading-[0.9]">
-                            Stratigistic Thinking <br />
-                            <span className="italic text-[#8ba888] pl-20 md:pl-32">Smart Conquering</span>
+                            {t.services.title1} <br />
+                            <span className="italic text-[#8ba888] ps-20 md:ps-32">{t.services.title2}</span>
                         </h2>
+                        <p className="mt-8 text-dark/60 text-lg md:text-xl max-w-2xl leading-relaxed">{t.services.intro}</p>
                     </div>
 
                     <button
@@ -87,7 +40,7 @@ const Services = () => {
                         className="flex items-center justify-center gap-3 px-8 py-5 md:py-4 bg-[#111111] hover:bg-[#8ba888] text-white rounded-full transition-colors duration-500 shadow-xl group border border-white/10"
                     >
                         <BookOpen size={20} />
-                        <span className="text-sm md:text-xs uppercase tracking-widest font-bold">Check all services</span>
+                        <span className="text-sm md:text-xs uppercase tracking-widest font-bold">{t.services.allServices}</span>
                         <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                     </button>
                 </div>
@@ -143,11 +96,14 @@ const Services = () => {
                                     <h3
                                         className={`font-serif text-2xl md:text-4xl leading-tight mb-4 transition-colors duration-500 ${activeIndex === index
                                             ? 'text-white'
-                                            : 'text-[#111111] -rotate-90 lg:rotate-[-90deg] origin-left translate-y-20 lg:translate-x-[-50%] lg:translate-y-0 opacity-50 absolute bottom-10 left-8 whitespace-nowrap'
+                                            : 'text-[#111111] opacity-60 absolute bottom-8 start-8 text-xl md:text-2xl whitespace-nowrap lg:bottom-10 lg:-rotate-90 lg:origin-left lg:translate-x-[-50%] lg:rtl:rotate-90 lg:rtl:origin-right lg:rtl:translate-x-[50%]'
                                             }`}
                                     >
                                         {service.name}
                                     </h3>
+                                    {activeIndex === index && (
+                                        <span className="block -mt-2 mb-4 text-[#8ba888] text-xs md:text-sm uppercase tracking-[0.25em]">{service.tag}</span>
+                                    )}
 
                                     {/* Description (Only visible when active) */}
                                     <AnimatePresence>
@@ -158,14 +114,28 @@ const Services = () => {
                                                 exit={{ opacity: 0, height: 0, y: 20 }}
                                                 className="overflow-hidden"
                                             >
-                                                <p className="text-gray-400 text-base md:text-lg leading-relaxed max-w-md border-l border-[#8ba888]/50 pl-6 mb-8.">
+                                                <p className="text-gray-300 text-base md:text-lg leading-relaxed max-w-md border-s border-[#8ba888]/50 ps-6">
                                                     {service.desc}
                                                 </p>
 
-                                                <div className="inline-flex items-center gap-2 text-[#8ba888] uppercase tracking-widest text-xs font-bold mt-6 group">
-                                                    Explore Service
-                                                    <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                                                </div>
+                                                <ul className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-2 max-w-lg">
+                                                    {service.items.map((it) => (
+                                                        <li key={it} className="flex items-center gap-2 text-sm text-gray-400">
+                                                            <Check size={14} className="text-[#8ba888] shrink-0" />{it}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+
+                                                <a
+                                                    href={wa(t.services.quoteMsg + service.name)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="inline-flex items-center gap-2 mt-8 px-6 py-3 rounded-full bg-[#8ba888] text-black uppercase tracking-widest text-xs font-bold hover:bg-white transition-colors"
+                                                >
+                                                    <MessageCircle size={16} />
+                                                    {t.services.quote}
+                                                </a>
                                             </motion.div>
                                         )}
                                     </AnimatePresence>

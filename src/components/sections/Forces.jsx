@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { X, Check } from 'lucide-react';
+import { useLang } from '../../i18n/LangContext';
 
 const Forces = () => {
     const containerRef = useRef(null);
@@ -11,40 +12,14 @@ const Forces = () => {
 
     const [selectedForce, setSelectedForce] = useState(null);
 
-    const forces = [
-        {
-            title: "The Visionary",
-            role: "Strategy & Foresight",
-            img: "Vision-man.webp",
-            text: "Transcending boundaries, he doesn't just predict the future—he architects it. With the eyes of a hawk and the mind of a grandmaster, he sees paths others fear to tread.",
-            competencies: ["Strategic Foresight", "Market Disruption", "Brand Evolution"],
-            color: "#8ba888"
-        },
-        {
-            title: "The Authority",
-            role: "Operations & Command",
-            img: "Operation-Woman.webp",
-            text: "The pulse of execution. She commands presence with absolute certainty, ensuring every detail aligns with the royal standard. Chaos is not an option.",
-            competencies: ["Operational Excellence", "Team Leadership", "Process Optimization"],
-            color: "#a89f88"
-        },
-        {
-            title: "The Artisan",
-            role: "Design & Aesthetics",
-            img: "Technical-Woman.webp",
-            text: "Crafting silence into statements. Her obsession with perfection is the heartbeat of every creation. She turns raw concepts into emotional masterpieces.",
-            competencies: ["Creative Direction", "UI/UX Design", "Motion Graphics"],
-            color: "#889aa8"
-        },
-        {
-            title: "The Architect",
-            role: "Technology & Structure",
-            img: "Coding-Man.webp",
-            text: "Turning complexity into seamless dominance. He speaks the language of tomorrow's intelligence, building the unbreakable skeletons of our digital empire.",
-            competencies: ["Full-Stack Development", "Cloud Infrastructure", "System Security"],
-            color: "#a8888b"
-        }
+    const { t } = useLang();
+    const meta = [
+        { img: "Vision-man.webp", color: "#8ba888" },
+        { img: "Operation-Woman.webp", color: "#a89f88" },
+        { img: "Technical-Woman.webp", color: "#889aa8" },
+        { img: "Coding-Man.webp", color: "#a8888b" },
     ];
+    const forces = t.forces.list.map((f, i) => ({ ...f, ...meta[i] }));
 
     return (
         <section ref={containerRef} id="forces" className="relative bg-black text-white">
@@ -52,7 +27,7 @@ const Forces = () => {
             {/* Header Sticky */}
             <div className="sticky top-0 z-10 w-full h-24 md:h-32 flex items-center justify-between px-6 md:px-12 bg-gradient-to-b from-black to-transparent pointer-events-none">
                 <h2 className="text-xl md:text-3xl font-serif tracking-widest uppercase text-white/30">
-                    The Four Forces
+                    {t.forces.title}
                 </h2>
                 <div className="hidden md:block w-px h-12 bg-white/20" />
             </div>
@@ -66,6 +41,7 @@ const Forces = () => {
                         index={i}
                         total={forces.length}
                         onOpen={() => setSelectedForce(force)}
+                        viewLabel={t.forces.viewProfile}
                     />
                 ))}
             </div>
@@ -89,7 +65,7 @@ const Forces = () => {
                         >
                             <button
                                 onClick={() => setSelectedForce(null)}
-                                className="absolute top-6 right-6 z-50 text-white/50 hover:text-white transition-colors bg-black/20 p-2 rounded-full backdrop-blur-md"
+                                className="absolute top-6 end-6 z-50 text-white/50 hover:text-white transition-colors bg-black/20 p-2 rounded-full backdrop-blur-md"
                             >
                                 <X size={24} />
                             </button>
@@ -112,12 +88,12 @@ const Forces = () => {
                                 <h2 className="text-4xl md:text-5xl font-serif text-white mb-6">
                                     {selectedForce.title}
                                 </h2>
-                                <p className="text-gray-400 text-lg leading-relaxed mb-8 border-l-2 border-[#8ba888] pl-6">
+                                <p className="text-gray-400 text-lg leading-relaxed mb-8 border-s-2 border-[#8ba888] ps-6">
                                     {selectedForce.text}
                                 </p>
 
                                 <div>
-                                    <h4 className="text-white text-sm uppercase tracking-widest mb-6 opacity-70">Core Competencies</h4>
+                                    <h4 className="text-white text-sm uppercase tracking-widest mb-6 opacity-70">{t.forces.competencies}</h4>
                                     <div className="grid gap-4">
                                         {selectedForce.competencies.map((skill, idx) => (
                                             <div key={idx} className="flex items-center gap-4 group">
@@ -139,7 +115,7 @@ const Forces = () => {
     );
 };
 
-const Card = ({ data, index, total, onOpen }) => {
+const Card = ({ data, index, total, onOpen, viewLabel }) => {
     const cardRef = useRef(null);
     const { scrollYProgress } = useScroll({
         target: cardRef,
@@ -173,7 +149,7 @@ const Card = ({ data, index, total, onOpen }) => {
                 <div className="w-full md:w-[45%] h-[40%] md:h-full p-8 md:p-16 flex flex-col justify-center relative z-20 bg-[#111111]">
 
                     {/* Index Number */}
-                    <span className="text-[100px] md:text-[180px] font-black leading-none text-white/5 absolute top-0 left-6 md:left-10 select-none pointer-events-none">
+                    <span className="text-[100px] md:text-[180px] font-black leading-none text-white/5 absolute top-0 start-6 md:start-10 select-none pointer-events-none">
                         0{index + 1}
                     </span>
 
@@ -187,7 +163,7 @@ const Card = ({ data, index, total, onOpen }) => {
                             </h3>
                         </div>
 
-                        <p className="text-base md:text-lg lg:text-xl text-gray-400 leading-relaxed border-l-2 border-[#8ba888]/30 pl-6">
+                        <p className="text-base md:text-lg lg:text-xl text-gray-400 leading-relaxed border-s-2 border-[#8ba888]/30 ps-6">
                             "{data.text}"
                         </p>
 
@@ -195,7 +171,7 @@ const Card = ({ data, index, total, onOpen }) => {
                             onClick={onOpen}
                             className="group flex items-center gap-3 text-sm uppercase tracking-widest text-[#8ba888] hover:text-white transition-colors mt-4"
                         >
-                            View Profile
+                            {viewLabel}
                             <div className="w-8 h-px bg-[#8ba888] group-hover:w-16 transition-all" />
                         </button>
                     </div>
@@ -211,7 +187,7 @@ const Card = ({ data, index, total, onOpen }) => {
                     />
 
                     {/* Gradient Overlay for Text Blend (Mobile Only mainly) */}
-                    <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-[#111111] via-transparent to-transparent opacity-100" />
+                    <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l rtl:md:bg-gradient-to-r from-[#111111] via-transparent to-transparent opacity-100" />
 
                     {/* Cinematic Noise/Grain */}
                     <div className="absolute inset-0 opacity-20 noise-overlay mix-blend-overlay pointer-events-none" />

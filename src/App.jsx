@@ -11,11 +11,18 @@ import Footer from './components/sections/Footer';
 import BackgroundEffect from './components/common/BackgroundEffect';
 import Preloader from './components/common/Preloader';
 
-import FlipbookModal from './components/common/FlipbookModal';
+import FlipbookModal from './components/common/LazyFlipbook';
 import WhatsAppFloat from './components/common/WhatsAppFloat';
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  // Intro animation once per visit; switching language opens instantly.
+  const [isLoading, setIsLoading] = useState(() => {
+    try { return !sessionStorage.getItem('tz_intro_seen'); } catch { return true; }
+  });
+  const finishIntro = () => {
+    try { sessionStorage.setItem('tz_intro_seen', '1'); } catch { /* ignore */ }
+    setIsLoading(false);
+  };
   const [showNavbar, setShowNavbar] = useState(false);
   const [isFlipbookOpen, setIsFlipbookOpen] = useState(false);
 
@@ -35,7 +42,7 @@ function App() {
     <div className="min-h-screen bg-[#fcfcf9] selection:bg-[#8ba888] selection:text-white">
       <AnimatePresence mode="wait">
         {isLoading && (
-          <Preloader key="preloader" onFinish={() => setIsLoading(false)} />
+          <Preloader key="preloader" onFinish={finishIntro} />
         )}
       </AnimatePresence>
 

@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { Sparkles, Target } from 'lucide-react';
 import FadeInWhenVisible from '../common/FadeInWhenVisible';
 import SectionHeading from '../common/SectionHeading';
+import { useLang } from '../../i18n/LangContext';
 
 const Vision = () => {
+    const { t } = useLang();
     return (
         <section id="vision" className="relative min-h-[50vh] md:min-h-screen w-full flex flex-col items-center justify-start md:justify-center bg-[#fcfcf9] pt-2 pb-20 md:pt-32 md:pb-32 overflow-hidden px-6">
 
@@ -72,14 +74,14 @@ const Vision = () => {
                     {/* Content Side */}
                     <div className="lg:col-span-7 order-1 lg:order-2">
                         <SectionHeading
-                            title="The Prophecy"
-                            subtitle="Redefining the Future"
+                            title={t.vision.title}
+                            subtitle={t.vision.subtitle}
                             centered={false}
                         />
 
                         <FadeInWhenVisible delay={0.2}>
                             <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif italic text-dark leading-snug mb-10 md:mb-16">
-                                "To be the <span className="text-[#8ba888]">unrivaled force</span> in transforming businesses through the seamless integration of art and strategic intelligence."
+                                "{t.vision.statement1}<span className="text-[#8ba888]">{t.vision.statementEm}</span>{t.vision.statement2}"
                             </p>
                         </FadeInWhenVisible>
 
@@ -90,10 +92,10 @@ const Vision = () => {
                                         <div className="w-12 h-12 rounded-xl bg-dark text-white flex items-center justify-center group-hover:bg-[#8ba888] transition-colors duration-500 shadow-lg shrink-0">
                                             <Sparkles size={20} />
                                         </div>
-                                        <h4 className="text-xl md:text-2xl font-serif uppercase tracking-widest text-[#8ba888]">Artistic Soul</h4>
+                                        <h4 className="text-xl md:text-2xl font-serif uppercase tracking-widest text-[#8ba888]">{t.vision.soulTitle}</h4>
                                     </div>
-                                    <p className="text-dark/70 text-base md:text-lg lg:text-xl leading-relaxed pl-16 border-l-2 border-[#8ba888]/20 italic max-w-xl">
-                                        We don't just create assets; we craft emotional experiences that resonate through time and define new standards.
+                                    <p className="text-dark/70 text-base md:text-lg lg:text-xl leading-relaxed ps-16 border-s-2 border-[#8ba888]/20 italic max-w-xl">
+                                        {t.vision.soulText}
                                     </p>
                                 </div>
                             </FadeInWhenVisible>
@@ -104,10 +106,10 @@ const Vision = () => {
                                         <div className="w-12 h-12 rounded-xl bg-dark text-white flex items-center justify-center group-hover:bg-[#8ba888] transition-colors duration-500 shadow-lg shrink-0">
                                             <Target size={20} />
                                         </div>
-                                        <h4 className="text-xl md:text-2xl font-serif uppercase tracking-widest text-[#8ba888]">Strategic Mind</h4>
+                                        <h4 className="text-xl md:text-2xl font-serif uppercase tracking-widest text-[#8ba888]">{t.vision.mindTitle}</h4>
                                     </div>
-                                    <p className="text-dark/70 text-base md:text-lg lg:text-xl leading-relaxed pl-16 border-l-2 border-[#8ba888]/20 italic max-w-xl">
-                                        Every stroke is calculated. Every pixel is purposeful. We build for dominance and long-term impact.
+                                    <p className="text-dark/70 text-base md:text-lg lg:text-xl leading-relaxed ps-16 border-s-2 border-[#8ba888]/20 italic max-w-xl">
+                                        {t.vision.mindText}
                                     </p>
                                 </div>
                             </FadeInWhenVisible>
