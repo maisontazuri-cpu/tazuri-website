@@ -19,8 +19,6 @@ export const LangProvider = ({ children }) => {
         document.documentElement.dir = dir;
         const canonical = document.querySelector('link[rel="canonical"]');
         if (canonical) canonical.href = `https://tazuri.net${lang === 'en' ? '/' : `/${lang}/`}`;
-        if (lang === 'ar') document.title = 'تازوري | فوتوشوت، بودكاست، ريلز وبراندنج في القاهرة — ميزون تازوري';
-        if (lang === 'fr') document.title = 'TAZURI | Shootings, podcasts & reels au Caire — Maison Tazuri';
     }, [lang, dir]);
 
     const value = useMemo(() => ({
