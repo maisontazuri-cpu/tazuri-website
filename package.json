@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/localize-html.mjs",
+    "build": "vite build && node scripts/localize-html.mjs && node scripts/department-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

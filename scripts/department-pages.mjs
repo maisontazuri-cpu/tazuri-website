@@ -1,0 +1,254 @@
+// After the build: writes one ready-made HTML page per department in each language,
+// plus a departments overview page, and adds them to dist/sitemap.xml.
+//   EN: /services/<slug>/   AR: /ar/services/<slug>/   FR: /fr/services/<slug>/
+// The pages are plain HTML (no JavaScript needed), so Google reads them instantly.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { STRINGS } from '../src/i18n/strings.js';
+import { SITE } from './seo-meta.mjs';
+import { SLUGS, IMAGES, UI, PAGES } from './departments-content.mjs';
+
+const WA = '201505901225';
+const PHONE = '+20 150 590 1225';
+const EMAIL = 'voyage@tazuri.net';
+const LANGS = ['en', 'ar', 'fr'];
+const prefix = (l) => (l === 'en' ? '' : `/${l}`);
+const homePath = (l) => (l === 'en' ? '/' : `/${l}/`);
+const hubPath = (l) => `${prefix(l)}/services/`;
+const pagePath = (l, slug) => `${prefix(l)}/services/${slug}/`;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const wa = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+const OG_LOCALE = { en: 'en_US', ar: 'ar_EG', fr: 'fr_FR' };
+
+const CSS = `
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--sage:#8ba888;--dark:#111111;--cream:#fcfcf9;--muted:#6b6b66}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--dark);font-family:"Outfit",system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:"Tajawal","Outfit",sans-serif}
+h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .serif{font-family:"Amiri","Cormorant Garamond",serif;font-weight:700;line-height:1.4}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:10;background:rgba(17,17,17,.92);backdrop-filter:blur(8px);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+header img{height:38px;filter:brightness(0) invert(1)}
+.langs{display:flex;gap:4px;direction:ltr}
+.langs a{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;color:rgba(255,255,255,.6)}
+.langs a.on{background:var(--sage);color:#fff}
+.hdr-cta{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--sage);color:#000;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.hero{position:relative;background:var(--dark);color:#fff;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;filter:grayscale(1) contrast(1.2)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#111 10%,rgba(17,17,17,.6) 60%,rgba(17,17,17,.3))}
+.hero .wrap{position:relative;z-index:1;padding-top:90px;padding-bottom:80px}
+.crumbs{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:28px}
+.crumbs a:hover{color:#fff}
+.kicker{color:var(--sage);font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;margin-bottom:16px;display:block}
+.hero h1{font-size:clamp(38px,6vw,72px);max-width:900px}
+.hero .lead{margin-top:24px;font-size:clamp(17px,2vw,20px);color:rgba(255,255,255,.78);max-width:720px;border-inline-start:2px solid rgba(139,168,136,.6);padding-inline-start:20px}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:36px;background:var(--sage);color:#000;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:16px 28px;border-radius:999px;transition:background .3s}
+.btn:hover{background:#fff}
+html[lang=ar] .btn,html[lang=ar] .hdr-cta,html[lang=ar] .kicker{letter-spacing:0}
+section.blk{padding:80px 0;border-bottom:1px solid rgba(17,17,17,.08)}
+section.blk h2{font-size:clamp(30px,4vw,48px);margin-bottom:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border:1px solid rgba(17,17,17,.07);border-radius:24px;padding:28px}
+.card .n{color:var(--sage);font-weight:700;font-size:13px;letter-spacing:.2em}
+.card h3{font-size:26px;margin:10px 0 8px}
+.card p{color:var(--muted);font-size:15px}
+.items{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.items li{background:#fff;border:1px solid rgba(17,17,17,.07);border-radius:18px;padding:20px 22px;font-size:17px;display:flex;gap:12px;align-items:center}
+.items li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);flex:none}
+.who{font-size:clamp(20px,2.4vw,26px);max-width:820px}
+details{background:#fff;border:1px solid rgba(17,17,17,.07);border-radius:18px;padding:20px 24px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:inline-end;color:var(--sage);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{margin-top:12px;color:var(--muted)}
+.cta{background:var(--dark);color:#fff;text-align:center;padding:90px 0}
+.cta h2{font-size:clamp(34px,5vw,60px)}
+.cta p{color:rgba(255,255,255,.7);margin:18px auto 0;max-width:560px}
+.others{display:flex;flex-wrap:wrap;gap:10px}
+.others a{border:1px solid rgba(17,17,17,.15);border-radius:999px;padding:10px 18px;font-size:15px;transition:all .3s}
+.others a:hover{background:var(--dark);color:#fff}
+footer{background:var(--dark);color:rgba(255,255,255,.6);padding:48px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}
+footer a:hover{color:#fff}
+.float{position:fixed;bottom:22px;inset-inline-end:22px;z-index:20;width:58px;height:58px;border-radius:50%;background:var(--dark);border:2px solid var(--sage);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.float svg{width:28px;height:28px;fill:var(--sage)}
+.hub .card{display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.hub .card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.08)}
+.hub .card .tag{color:var(--sage);font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.hub .card .more{margin-top:auto;padding-top:16px;font-weight:700;font-size:13px}
+@media(max-width:640px){.hdr-cta{display:none}.hero .wrap{padding-top:60px;padding-bottom:56px}section.blk{padding:56px 0}}
+`;
+
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.2-.6-.4ZM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>';
+
+function head(lang, { title, desc, path, alternates, jsonld }) {
+  const url = SITE + path;
+  return `<!doctype html>
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}" />
+<link rel="canonical" href="${url}" />
+${alternates.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE + p}" />`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${SITE + alternates[0][1]}" />
+<link rel="icon" type="image/png" href="/assets/Final Logo-01.png" />
+<meta name="theme-color" content="#111111" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Maison Tazuri" />
+<meta property="og:locale" content="${OG_LOCALE[lang]}" />
+<meta property="og:url" content="${url}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(desc)}" />
+<meta property="og:image" content="${SITE}/assets/Final%20Logo-01.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;600;700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>${CSS}</style>
+${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
+</head>
+<body>`;
+}
+
+function header(lang, alternates, u) {
+  return `<header><div class="wrap">
+<a href="${homePath(lang)}" aria-label="Maison Tazuri"><img src="/assets/Final Logo-01.png" alt="Maison Tazuri" /></a>
+<nav class="langs">${alternates.map(([l, p]) => `<a href="${p}" hreflang="${l}"${l === lang ? ' class="on"' : ''}>${l === 'ar' ? 'ع' : l.toUpperCase()}</a>`).join('')}</nav>
+<a class="hdr-cta" href="${wa(STRINGS[lang].waConsult)}" target="_blank" rel="noopener">${esc(STRINGS[lang].hero.consult)}</a>
+</div></header>`;
+}
+
+function footer(lang, u) {
+  const c = STRINGS[lang].contact;
+  return `<footer><div class="wrap">
+<div><strong style="color:#fff">Maison Tazuri</strong><br />${esc(c.address)}<br />${esc(c.hours)}</div>
+<div><a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+${WA}" dir="ltr">${PHONE}</a><br /><a href="mailto:${EMAIL}">${EMAIL}</a></div>
+<div><a href="${homePath(lang)}">${esc(u.home)}</a> · <a href="${hubPath(lang)}">${esc(u.departments)}</a> · <a href="/privacy/">${esc(STRINGS[lang].footer.privacy)}</a></div>
+</div></footer>
+<a class="float" href="${wa(STRINGS[lang].waDefault)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>
+</body></html>`;
+}
+
+const ORG = {
+  '@type': 'ProfessionalService',
+  '@id': `${SITE}/#org`,
+  name: 'Maison Tazuri',
+  url: `${SITE}/`,
+  telephone: '+201505901225',
+  email: EMAIL,
+  address: { '@type': 'PostalAddress', streetAddress: '12 El-Fareek Mahmoud Shoukry St, Kobry El Kobba', addressLocality: 'Heliopolis, Cairo', addressCountry: 'EG' },
+};
+
+const written = [];
+const write = (path, html) => {
+  const file = `dist${path}index.html`;
+  mkdirSync(file.replace(/index\.html$/, ''), { recursive: true });
+  writeFileSync(file, html);
+  written.push(path);
+};
+
+for (const lang of LANGS) {
+  const u = UI[lang];
+  const list = STRINGS[lang].services.list;
+
+  // Department pages
+  SLUGS.forEach((slug, i) => {
+    const d = list[i];
+    const p = PAGES[lang][i];
+    const path = pagePath(lang, slug);
+    const alternates = LANGS.map((l) => [l, pagePath(l, slug)]);
+    const jsonld = [
+      { '@context': 'https://schema.org', '@type': 'Service', name: d.name, serviceType: d.name, description: p.desc, url: SITE + path, areaServed: ['Cairo', 'Giza', 'Egypt'], provider: ORG },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: u.home, item: SITE + homePath(lang) },
+        { '@type': 'ListItem', position: 2, name: u.departments, item: SITE + hubPath(lang) },
+        { '@type': 'ListItem', position: 3, name: d.name, item: SITE + path },
+      ] },
+    ];
+    const html = `${head(lang, { title: p.title, desc: p.desc, path, alternates, jsonld })}
+${header(lang, alternates, u)}
+<main>
+<section class="hero"><img class="bg" src="/assets/services/${IMAGES[i]}" alt="" /><div class="wrap">
+<nav class="crumbs"><a href="${homePath(lang)}">${esc(u.home)}</a> / <a href="${hubPath(lang)}">${esc(u.departments)}</a> / ${esc(d.name)}</nav>
+<span class="kicker">${String(i + 1).padStart(2, '0')} · ${esc(d.tag)}</span>
+<h1>${esc(p.h1)}</h1>
+<p class="lead">${esc(p.lead)}</p>
+<a class="btn" href="${wa(u.quoteMsg + d.name)}" target="_blank" rel="noopener">${esc(u.cta)}</a>
+</div></section>
+<section class="blk"><div class="wrap">
+<span class="kicker">${esc(d.name)}</span><h2>${esc(u.whatWeDo)}</h2>
+<ul class="items">${d.items.map((it) => `<li>${esc(it)}</li>`).join('')}</ul>
+</div></section>
+<section class="blk"><div class="wrap">
+<h2>${esc(u.whoFor)}</h2><p class="who serif">${esc(u.whoForText)}</p>
+</div></section>
+<section class="blk"><div class="wrap">
+<h2>${esc(u.how)}</h2>
+<div class="grid">${u.steps.map(([t, x], k) => `<div class="card"><span class="n">0${k + 1}</span><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join('')}</div>
+</div></section>
+<section class="blk"><div class="wrap">
+<h2>${esc(u.faq)}</h2>
+${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</div></section>
+<section class="cta"><div class="wrap">
+<h2>${esc(u.ctaTitle)}</h2><p>${esc(u.ctaText)}</p>
+<a class="btn" href="${wa(u.quoteMsg + d.name)}" target="_blank" rel="noopener">${esc(u.cta)}</a>
+</div></section>
+<section class="blk"><div class="wrap">
+<h2>${esc(u.others)}</h2>
+<div class="others">${SLUGS.map((s, k) => (k === i ? '' : `<a href="${pagePath(lang, s)}">${esc(list[k].name)}</a>`)).join('')}</div>
+</div></section>
+</main>
+${footer(lang, u)}`;
+    write(path, html);
+  });
+
+  // Departments overview page
+  const path = hubPath(lang);
+  const alternates = LANGS.map((l) => [l, hubPath(l)]);
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: SLUGS.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: list[i].name, url: SITE + pagePath(lang, s) })) }];
+  const html = `${head(lang, { title: u.hubTitle, desc: u.hubDesc, path, alternates, jsonld })}
+${header(lang, alternates, u)}
+<main class="hub">
+<section class="hero"><img class="bg" src="/assets/services/Compass.webp" alt="" /><div class="wrap">
+<nav class="crumbs"><a href="${homePath(lang)}">${esc(u.home)}</a> / ${esc(u.departments)}</nav>
+<span class="kicker">${esc(STRINGS[lang].services.kicker)}</span>
+<h1>${esc(u.hubH1)}</h1>
+<p class="lead">${esc(u.hubLead)}</p>
+</div></section>
+<section class="blk"><div class="wrap"><div class="grid">
+${SLUGS.map((s, i) => `<a class="card" href="${pagePath(lang, s)}"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(list[i].name)}</h3><span class="tag">${esc(list[i].tag)}</span><p>${esc(list[i].desc)}</p><span class="more">${esc(u.learnMore)} →</span></a>`).join('\n')}
+</div></div></section>
+<section class="cta"><div class="wrap">
+<h2>${esc(u.ctaTitle)}</h2><p>${esc(u.ctaText)}</p>
+<a class="btn" href="${wa(STRINGS[lang].waConsult)}" target="_blank" rel="noopener">${esc(STRINGS[lang].hero.consult)}</a>
+</div></section>
+</main>
+${footer(lang, u)}`;
+  write(path, html);
+}
+console.log(`departments: wrote ${written.length} pages`);
+
+// Add the new pages to the sitemap (with their language versions).
+const sm = 'dist/sitemap.xml';
+if (existsSync(sm)) {
+  const today = new Date().toISOString().slice(0, 10);
+  const group = (fn) => LANGS.map((l) => fn(l));
+  const entries = [];
+  const addGroup = (paths, priority) => {
+    const alts = LANGS.map((l, k) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + paths[k]}" />`).join('\n');
+    for (const p of paths) entries.push(`  <url>\n    <loc>${SITE + p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${alts}\n  </url>`);
+  };
+  addGroup(group(hubPath), '0.8');
+  for (const s of SLUGS) addGroup(group((l) => pagePath(l, s)), '0.8');
+  const xml = readFileSync(sm, 'utf8').replace('</urlset>', `${entries.join('\n')}\n</urlset>`);
+  writeFileSync(sm, xml);
+  console.log(`departments: added ${entries.length} URLs to sitemap.xml`);
+}

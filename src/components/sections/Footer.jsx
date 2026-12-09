@@ -3,7 +3,7 @@ import { EMAIL, PHONE_E164, SOCIALS } from '../../config/site';
 import { useLang, LangSwitcher } from '../../i18n/LangContext';
 
 const Footer = ({ onOpenProfile }) => {
-    const { t, wa } = useLang();
+    const { t, wa, lang } = useLang();
     const f = t.footer;
     return (
         <footer id="footer" className="bg-dark text-white pt-24 pb-12 md:pt-32 md:pb-16 px-6 md:px-8">
@@ -37,6 +37,7 @@ const Footer = ({ onOpenProfile }) => {
                 <div className="flex flex-col md:flex-row justify-between items-center gap-8 text-[9px] md:text-[10px] uppercase tracking-[0.3em] md:tracking-[0.5em] text-gray-500 text-center md:text-start">
                     <p>{f.rights}</p>
                     <div className="flex gap-8 md:gap-12">
+                        <a href={`${lang === 'en' ? '' : `/${lang}`}/services/`} className="hover:text-white transition-colors">{t.services.hub}</a>
                         <a href="/privacy/" className="hover:text-white transition-colors">{f.privacy}</a>
                     </div>
                 </div>

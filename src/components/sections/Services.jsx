@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Target, Sparkles, Code2, Palette, Lightbulb, ArrowUpRight, BookOpen, Megaphone, Star, MapPinned, Check, MessageCircle } from 'lucide-react';
 import { useLang } from '../../i18n/LangContext';
+
+const SLUGS = ['digital-marketing', 'media-production', 'software-development', 'public-relations', 'branding', 'business-development', 'offline-marketing', 'events-corporate-gifts'];
 import FlipbookModal from '../common/LazyFlipbook';
 
 const Services = () => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isFlipbookOpen, setIsFlipbookOpen] = useState(false);
 
-    const { t, wa } = useLang();
+    const { t, wa, lang } = useLang();
+    const base = lang === 'en' ? '' : `/${lang}`;
     const icons = [<Target />, <Sparkles />, <Code2 />, <Megaphone />, <Palette />, <Lightbulb />, <MapPinned />, <Star />];
     const imgs = ["services/Digital-Marketing.webp", "services/Media-Production.webp", "services/Software-Solutions.webp", "services/Public-Relations---PR.webp", "services/Branding.webp", "services/Business-Development.webp", "services/Offline-Marketing.webp", "services/Events-Planning.webp"];
     const services = t.services.list.map((d, i) => ({
@@ -16,6 +19,7 @@ const Services = () => {
         id: String(i + 1).padStart(2, '0'),
         icon: icons[i],
         img: imgs[i],
+        href: `${base}/services/${SLUGS[i]}/`,
     }));
 
     return (
@@ -33,6 +37,11 @@ const Services = () => {
                             <span className="italic text-[#8ba888] ps-20 md:ps-32">{t.services.title2}</span>
                         </h2>
                         <p className="mt-8 text-dark/60 text-lg md:text-xl max-w-2xl leading-relaxed">{t.services.intro}</p>
+                        <nav aria-label={t.services.hub} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                            {services.map((s) => (
+                                <a key={s.key} href={s.href} className="text-dark/50 hover:text-[#8ba888] underline decoration-[#8ba888]/30 underline-offset-4 transition-colors">{s.name}</a>
+                            ))}
+                        </nav>
                     </div>
 
                     <button
@@ -126,16 +135,26 @@ const Services = () => {
                                                     ))}
                                                 </ul>
 
+                                                <div className="flex flex-wrap items-center gap-3 mt-8">
                                                 <a
                                                     href={wa(t.services.quoteMsg + service.name)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     onClick={(e) => e.stopPropagation()}
-                                                    className="inline-flex items-center gap-2 mt-8 px-6 py-3 rounded-full bg-[#8ba888] text-black uppercase tracking-widest text-xs font-bold hover:bg-white transition-colors"
+                                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#8ba888] text-black uppercase tracking-widest text-xs font-bold hover:bg-white transition-colors"
                                                 >
                                                     <MessageCircle size={16} />
                                                     {t.services.quote}
                                                 </a>
+                                                <a
+                                                    href={service.href}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/30 text-white uppercase tracking-widest text-xs font-bold hover:bg-white hover:text-black transition-colors"
+                                                >
+                                                    {t.services.learnMore}
+                                                    <ArrowUpRight size={16} />
+                                                </a>
+                                                </div>
                                             </motion.div>
                                         )}
                                     </AnimatePresence>

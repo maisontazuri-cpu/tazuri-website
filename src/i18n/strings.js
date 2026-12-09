@@ -45,6 +45,8 @@ const en = {
         allServices: 'Check all services',
         includes: 'What we do',
         quote: 'Request a quote',
+        learnMore: 'Learn more',
+        hub: 'All departments',
         quoteMsg: "Hi Tazuri, I'd like a quote for: ",
         list: [
             { key: 'digital', name: 'Digital Marketing', tag: 'Brand Authority Program', desc: 'We plan and run your social media and paid ads so the right people find you — and turn into paying clients.', items: ['Social media management', 'Meta & TikTok ads', 'Content calendars', 'Monthly performance reports'] },
@@ -129,6 +131,8 @@ const ar = {
         allServices: 'كل الخدمات',
         includes: 'بنعمل إيه',
         quote: 'اطلب عرض سعر',
+        learnMore: 'اعرف أكتر',
+        hub: 'كل الأقسام',
         quoteMsg: 'أهلاً تازوري، عايز عرض سعر لـ: ',
         list: [
             { key: 'digital', name: 'التسويق الرقمي', tag: 'برنامج قوة البراند', desc: 'بنخطط وندير السوشيال ميديا والإعلانات الممولة عشان يوصلك الناس الصح — ويتحولوا لعملاء بيدفعوا.', items: ['إدارة السوشيال ميديا', 'إعلانات فيسبوك وتيك توك', 'خطة محتوى شهرية', 'تقارير أداء شهرية'] },
@@ -213,6 +217,8 @@ const fr = {
         allServices: 'Voir tous les services',
         includes: 'Ce que nous faisons',
         quote: 'Demander un devis',
+        learnMore: 'En savoir plus',
+        hub: 'Tous les départements',
         quoteMsg: "Bonjour Tazuri, je souhaite un devis pour : ",
         list: [
             { key: 'digital', name: 'Marketing digital', tag: "Programme d'autorité de marque", desc: 'Nous gérons vos réseaux sociaux et vos publicités pour toucher les bonnes personnes — et les transformer en clients.', items: ['Gestion des réseaux sociaux', 'Publicités Meta & TikTok', 'Calendrier éditorial', 'Rapports mensuels'] },
