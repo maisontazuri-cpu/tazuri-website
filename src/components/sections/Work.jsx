@@ -1,8 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, X, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
+import { Play, X, ChevronLeft, ChevronRight, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { useLang } from '../../i18n/LangContext';
-import { CLIENTS, allItems } from '../../data/work';
+import { CLIENTS, allItems, LINK_LABELS } from '../../data/work';
+
+const ClientLinks = ({ client, className = '' }) => (
+    client.links ? (
+        <div className={`flex flex-wrap gap-2 ${className}`} dir="ltr">
+            {Object.entries(client.links).map(([k, href]) => (
+                <a key={k} href={href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-white/20 text-white/80 hover:bg-white hover:text-black text-[11px] font-semibold transition-colors">
+                    {LINK_LABELS[k]} <ArrowUpRight size={12} />
+                </a>
+            ))}
+        </div>
+    ) : null
+);
 
 const PAGE = 12;
 const src = (id, ext) => `/assets/work/${id}${ext}`;
@@ -128,6 +141,7 @@ const Lightbox = ({ items, index, setIndex, lang, t, wa }) => {
             <div className="mt-5 text-center" onClick={(e) => e.stopPropagation()}>
                 <p className="text-white font-serif text-2xl">{item.client.name[lang]}</p>
                 <p className="text-[#8ba888] text-xs uppercase tracking-[0.25em] mt-1">{item.client.sector[lang]}</p>
+                <ClientLinks client={item.client} className="justify-center mt-3" />
                 <a
                     href={wa(t.work.likeMsg)}
                     target="_blank"
@@ -179,6 +193,19 @@ const Work = () => {
                         </button>
                     ))}
                 </div>
+
+                {filter !== 'all' && (() => {
+                    const c = CLIENTS.find((x) => x.key === filter);
+                    return (
+                        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+                            <div>
+                                <p className="font-serif text-3xl md:text-4xl">{c.name[lang]}</p>
+                                <p className="text-[#8ba888] text-xs uppercase tracking-[0.25em] mt-1">{c.sector[lang]}</p>
+                            </div>
+                            <ClientLinks client={c} />
+                        </div>
+                    );
+                })()}
 
                 {/* Grid */}
                 <motion.div layout className="columns-2 md:columns-3 lg:columns-4 gap-4">
