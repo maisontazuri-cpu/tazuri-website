@@ -5,6 +5,7 @@ import Hero from './components/sections/Hero';
 import Vision from './components/sections/Vision';
 import Forces from './components/sections/Forces';
 import Services from './components/sections/Services';
+import Work from './components/sections/Work';
 import Partners from './components/sections/Partners';
 import Contact from './components/sections/Contact';
 import Footer from './components/sections/Footer';
@@ -62,6 +63,7 @@ function App() {
             <Vision />
             <Forces />
             <Services />
+            <Work />
             <Partners />
             <Contact />
           </main>

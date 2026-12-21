@@ -25,6 +25,7 @@ const Navbar = ({ onOpenProfile }) => {
         { name: t.nav.vision, href: '#vision' },
         { name: t.nav.forces, href: '#forces' },
         { name: t.nav.services, href: '#services' },
+        { name: t.nav.work, href: '#work' },
         { name: t.nav.partners, href: '#partners' },
     ];
 

@@ -3,7 +3,7 @@
 
 const en = {
     langName: 'English',
-    nav: { vision: 'Prophecy', forces: 'Forces', services: 'Departments', partners: 'Bannermen', profile: 'Heritage', inquiry: 'Inquiry', start: 'Start a Project', whatsapp: 'WhatsApp Us', portfolio: 'Portfolio' },
+    nav: { vision: 'Prophecy', forces: 'Forces', services: 'Departments', partners: 'Bannermen', profile: 'Heritage', inquiry: 'Inquiry', start: 'Start a Project', whatsapp: 'WhatsApp Us', portfolio: 'Portfolio' , work: 'Our Work' },
     hero: {
         line1: 'Your Northern Star.',
         line2: 'Beyond The Lands Of Creations.',
@@ -59,6 +59,17 @@ const en = {
             { key: 'events', name: 'Events & Corporate Gifts', tag: 'Entry Luxury', desc: 'Launches, brand events and premium corporate gifts printed with your logo — planned and delivered end to end.', items: ['Event planning & management', 'Launch events', 'Corporate gifts with your logo', 'Giveaways'] },
         ],
     },
+    work: {
+        kicker: 'Selected Work',
+        title1: 'The',
+        title2: 'Chronicles',
+        intro: 'Real campaigns, designs and reels we made for our clients — fashion, beauty, healthcare, pharmacy, law and food brands. Tap any piece to see it full screen.',
+        all: 'All',
+        more: 'Show more',
+        cta: 'I want work like this',
+        like: 'I want something like this',
+        likeMsg: "Hi Tazuri, I saw your work on the website and I'd like something like it for my brand",
+    },
     partners: { kicker: 'Building Empires Together', title1: 'Elite', title2: 'Bannermen', alt: 'Brands we have worked with' },
     contact: {
         kicker: 'Initiate Collaboration',
@@ -89,7 +100,7 @@ const en = {
 
 const ar = {
     langName: 'العربية',
-    nav: { vision: 'الرؤية', forces: 'فريقنا', services: 'الأقسام', partners: 'عملاؤنا', profile: 'ملف الشركة', inquiry: 'تواصل معنا', start: 'ابدأ مشروعك', whatsapp: 'كلمنا واتساب', portfolio: 'أعمالنا' },
+    nav: { vision: 'الرؤية', forces: 'فريقنا', services: 'الأقسام', partners: 'عملاؤنا', profile: 'ملف الشركة', inquiry: 'تواصل معنا', start: 'ابدأ مشروعك', whatsapp: 'كلمنا واتساب', portfolio: 'أعمالنا' , work: 'شغلنا' },
     hero: {
         line1: 'نجمك الشمالي.',
         line2: 'إلى ما بعد أرض الإبداع.',
@@ -145,6 +156,17 @@ const ar = {
             { key: 'events', name: 'الإيفنتس وهدايا الشركات', tag: 'الفخامة من أول لحظة', desc: 'حفلات إطلاق وإيفنتس للبراند وهدايا شركات فاخرة عليها لوجو شركتك — من التخطيط للتسليم.', items: ['تنظيم وإدارة الإيفنتس', 'حفلات الإطلاق', 'هدايا الشركات باللوجو', 'جيف أواي'] },
         ],
     },
+    work: {
+        kicker: 'من أعمالنا',
+        title1: 'سجلّ',
+        title2: 'الإمبراطورية',
+        intro: 'حملات وتصميمات وريلز حقيقية عملناها لعملائنا — فاشون، بيوتي، طبي، صيدليات، محاماة، ومطاعم. دوس على أي شغلانة تشوفها بالشاشة كلها.',
+        all: 'الكل',
+        more: 'شوف أكتر',
+        cta: 'عايز شغل زي ده',
+        like: 'عايز حاجة زي دي',
+        likeMsg: 'أهلاً تازوري، شفت شغلكم على الموقع وعايز حاجة زيه للبراند بتاعي',
+    },
     partners: { kicker: 'نبني الإمبراطوريات معاً', title1: 'شركاء', title2: 'النجاح', alt: 'براندات اشتغلنا معاها' },
     contact: {
         kicker: 'ابدأ التعاون',
@@ -175,7 +197,7 @@ const ar = {
 
 const fr = {
     langName: 'Français',
-    nav: { vision: 'Prophétie', forces: 'Forces', services: 'Départements', partners: 'Alliés', profile: 'Héritage', inquiry: 'Contact', start: 'Lancer un projet', whatsapp: 'WhatsApp', portfolio: 'Portfolio' },
+    nav: { vision: 'Prophétie', forces: 'Forces', services: 'Départements', partners: 'Alliés', profile: 'Héritage', inquiry: 'Contact', start: 'Lancer un projet', whatsapp: 'WhatsApp', portfolio: 'Portfolio' , work: 'Réalisations' },
     hero: {
         line1: 'Votre Étoile du Nord.',
         line2: 'Au-delà des Terres de Création.',
@@ -230,6 +252,17 @@ const fr = {
             { key: 'offline', name: 'Marketing hors ligne', tag: 'Présence dans le monde réel', desc: 'Votre marque dans la rue et en magasin — affichage, imprimés et activations qui se remarquent.', items: ['Affichage extérieur', 'Supports imprimés', 'PLV en magasin', 'Activations de marque'] },
             { key: 'events', name: 'Événements & cadeaux d’entreprise', tag: 'Le luxe dès l’entrée', desc: "Lancements, événements de marque et cadeaux d'entreprise premium à votre logo — de la conception à la livraison.", items: ['Organisation d’événements', 'Soirées de lancement', 'Cadeaux personnalisés à votre logo', 'Giveaways'] },
         ],
+    },
+    work: {
+        kicker: 'Nos réalisations',
+        title1: 'Les',
+        title2: 'Chroniques',
+        intro: 'De vraies campagnes, créations et reels réalisés pour nos clients — mode, beauté, santé, pharmacie, droit et restauration. Touchez une création pour la voir en plein écran.',
+        all: 'Tout',
+        more: 'Voir plus',
+        cta: 'Je veux un travail comme ça',
+        like: 'Je veux quelque chose de similaire',
+        likeMsg: "Bonjour Tazuri, j'ai vu vos réalisations sur le site et je voudrais quelque chose de similaire pour ma marque",
     },
     partners: { kicker: 'Bâtir des empires ensemble', title1: 'Nos', title2: 'Alliés', alt: 'Marques avec lesquelles nous avons travaillé' },
     contact: {

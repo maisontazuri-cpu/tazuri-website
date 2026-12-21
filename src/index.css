@@ -188,3 +188,10 @@ html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-family: "Amiri
 html[lang="ar"] * { letter-spacing: 0 !important; text-transform: none !important; }
 html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { line-height: 1.25 !important; }
 html[lang="ar"] .italic { font-style: normal; }
+
+/* Client logo strip */
+@keyframes tz-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tz-marquee { animation: tz-marquee 45s linear infinite; }
+.tz-marquee-rev { animation: tz-marquee 45s linear infinite reverse; }
+.tz-marquee:hover, .tz-marquee-rev:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .tz-marquee, .tz-marquee-rev { animation: none; } }

@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { useLang } from '../../i18n/LangContext';
+import { LOGOS } from '../../data/work';
 
 const Partners = () => {
     const { t } = useLang();
@@ -28,26 +29,26 @@ const Partners = () => {
                     </motion.h2>
                 </div>
 
-                {/* 3D Interactive Card */}
-                <div className="flex justify-center items-center perspective-1000">
-                    <TiltCard>
-                        <div className="relative w-full max-w-5xl bg-white p-12 md:p-24 rounded-[30px] md:rounded-[60px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-black/5 overflow-hidden group">
-
-                            {/* The Logos Image */}
-                            <img
-                                src="/assets/Clients.webp"
-                                alt={t.partners.alt}
-                                className="w-full h-auto object-contain relative z-20 grayscale group-hover:grayscale-0 transition-all duration-700 ease-in-out scale-100 group-hover:scale-105"
-                            />
-
-                            {/* Dynamic Spotlight Effect overlay */}
-                            <SpotlightOverlay />
-
-                            {/* Subtle Grid Background */}
-                            <div className="absolute inset-0 grid-overlay opacity-40 pointer-events-none z-0" />
+                {/* Client logos — two rows moving in opposite directions */}
+                <div className="space-y-5 md:space-y-6 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]" dir="ltr">
+                    {[LOGOS, [...LOGOS].reverse()].map((row, r) => (
+                        <div key={r} className="overflow-hidden">
+                            <div className={`flex w-max gap-5 md:gap-6 ${r ? 'tz-marquee-rev' : 'tz-marquee'}`}>
+                                {[...row, ...row].map((l, i) => (
+                                    <div key={`${l.key}-${i}`} className="w-40 h-24 md:w-56 md:h-32 shrink-0 rounded-2xl md:rounded-3xl bg-white border border-black/5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.12)] flex items-center justify-center p-5 md:p-7 group">
+                                        <img
+                                            src={`/assets/clients/${l.key}.webp`}
+                                            alt={i < row.length ? l.name : ''}
+                                            loading="lazy"
+                                            className="max-w-full max-h-full object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
-                    </TiltCard>
+                    ))}
                 </div>
+                <p className="text-center text-dark/50 mt-10 text-sm md:text-base">{t.partners.alt}</p>
             </div>
 
             {/* Background Decoration */}
@@ -55,57 +56,5 @@ const Partners = () => {
         </section>
     );
 };
-
-const TiltCard = ({ children }) => {
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-
-    const mouseX = useSpring(x, { stiffness: 500, damping: 100 });
-    const mouseY = useSpring(y, { stiffness: 500, damping: 100 });
-
-    const rotateX = useTransform(mouseY, [-0.5, 0.5], ["7deg", "-7deg"]);
-    const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-7deg", "7deg"]);
-
-    const handleMouseMove = (e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const width = rect.width;
-        const height = rect.height;
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-        const xPct = mouseX / width - 0.5;
-        const yPct = mouseY / height - 0.5;
-        x.set(xPct);
-        y.set(yPct);
-    };
-
-    const handleMouseLeave = () => {
-        x.set(0);
-        y.set(0);
-    };
-
-    return (
-        <motion.div
-            style={{
-                rotateX,
-                rotateY,
-                transformStyle: "preserve-3d",
-            }}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            className="relative w-full max-w-5xl cursor-pointer"
-        >
-            {children}
-        </motion.div>
-    );
-};
-
-const SpotlightOverlay = () => {
-    // A simple radial gradient that follows the mouse would require passing coordinates down,
-    // but a static sheen on hover is easier and cleaner for React.
-    // Let's make a "sheen" that moves across on hover.
-    return (
-        <div className="absolute inset-0 z-30 bg-gradient-to-tr from-transparent via-white/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-soft-light" />
-    );
-}
 
 export default Partners;
