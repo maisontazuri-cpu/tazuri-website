@@ -7,6 +7,7 @@ import { STRINGS } from '../src/i18n/strings.js';
 import { SITE } from './seo-meta.mjs';
 import { SLUGS, IMAGES, UI, PAGES } from './departments-content.mjs';
 import { CLIENTS, LINK_LABELS } from '../src/data/work.js';
+import { ARTICLES, BLOG_UI } from './blog-content.mjs';
 
 const WA = '201505901225';
 const PHONE = '+20 150 590 1225';
@@ -130,7 +131,7 @@ function footer(lang, u) {
   return `<footer><div class="wrap">
 <div><strong style="color:#fff">Maison Tazuri</strong><br />${esc(c.address)}<br />${esc(c.hours)}</div>
 <div><a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+${WA}" dir="ltr">${PHONE}</a><br /><a href="mailto:${EMAIL}">${EMAIL}</a></div>
-<div><a href="${homePath(lang)}">${esc(u.home)}</a> · <a href="${hubPath(lang)}">${esc(u.departments)}</a> · <a href="/privacy/">${esc(STRINGS[lang].footer.privacy)}</a></div>
+<div><a href="${homePath(lang)}">${esc(u.home)}</a> · <a href="${hubPath(lang)}">${esc(u.departments)}</a>${lang === 'ar' ? ' · <a href="/ar/blog/">المقالات</a>' : ''} · <a href="/privacy/">${esc(STRINGS[lang].footer.privacy)}</a></div>
 </div></footer>
 <a class="float" href="${wa(STRINGS[lang].waDefault)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>
 </body></html>`;
@@ -288,10 +289,70 @@ for (const lang of LANGS) {
 <ul>${SLUGS.map((s, i) => `<li><a style="color:#8ba888" href="${pagePath(lang, s)}">${esc(S.services.list[i].name)}</a> — ${esc(S.services.list[i].desc)}</li>`).join('')}</ul>
 <h2><a style="color:#8ba888" href="${workPath(lang)}">${esc(WORK[lang].h1)}</a></h2>
 <p>${CLIENTS.map((c) => esc(c.name[lang])).join(' · ')}</p>
+${lang === 'ar' ? `<h2><a style="color:#8ba888" href="/ar/blog/">${esc(BLOG_UI.label)}</a></h2><ul>${ARTICLES.map((a) => `<li><a style="color:#8ba888" href="/ar/blog/${a.slug}/">${esc(a.h1)}</a></li>`).join('')}</ul>` : ''}
 <p>${esc(S.contact.address)} · ${esc(S.contact.hours)} · <a style="color:#8ba888" href="https://wa.me/${WA}">${PHONE}</a> · ${EMAIL}</p>
 </div>`;
   const h = readFileSync(file, 'utf8').replace('<div id="root"></div>', `<div id="root">${block}</div>`);
   writeFileSync(file, h);
+}
+
+
+// ---------- Arabic articles: /ar/blog/ and /ar/blog/<slug>/ ----------
+const BLOG_CSS = `.art{max-width:760px}.art h2{font-size:clamp(26px,3vw,34px);margin:44px 0 14px}.art p{font-size:18px;margin-bottom:16px;color:#2b2b28}.art ul{margin:0 0 18px;padding-inline-start:22px}.art li{font-size:18px;margin-bottom:8px}.meta{color:rgba(255,255,255,.55);font-size:14px;margin-top:18px}.rel{display:inline-block;margin-top:28px;border:1px solid rgba(17,17,17,.15);border-radius:999px;padding:10px 18px}.rel:hover{background:#111;color:#fff}`;
+{
+  const lang = 'ar'; const u = UI.ar; const B = BLOG_UI; const S = STRINGS.ar;
+  const hub = '/ar/blog/';
+  const words = (a) => [a.lead, ...a.body.flatMap(([t, x]) => (t === 'ul' ? x : [x]))].join(' ').split(/\s+/).length;
+  for (const a of ARTICLES) {
+    const path = `${hub}${a.slug}/`;
+    const di = SLUGS.indexOf(a.dept);
+    const jsonld = [
+      { '@context': 'https://schema.org', '@type': 'Article', headline: a.h1, description: a.desc, inLanguage: 'ar', datePublished: a.date, dateModified: a.date, mainEntityOfPage: SITE + path, author: { '@type': 'Organization', name: 'Maison Tazuri', url: SITE + '/' }, publisher: ORG },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: u.home, item: SITE + '/ar/' },
+        { '@type': 'ListItem', position: 2, name: B.label, item: SITE + hub },
+        { '@type': 'ListItem', position: 3, name: a.h1, item: SITE + path },
+      ] },
+    ];
+    const alternates = [['ar', path]];
+    const html = `${head(lang, { title: a.title, desc: a.desc, path, alternates, jsonld }).replace('</style>', BLOG_CSS + '</style>')}
+${header(lang, alternates, u)}
+<main>
+<section class="hero"><img class="bg" src="/assets/services/${IMAGES[di]}" alt="" /><div class="wrap">
+<nav class="crumbs"><a href="/ar/">${esc(u.home)}</a> / <a href="${hub}">${esc(B.label)}</a></nav>
+<h1>${esc(a.h1)}</h1>
+<p class="lead">${esc(a.lead)}</p>
+<p class="meta">ميزون تازوري · ${Math.max(2, Math.round(words(a) / 180))} ${esc(B.minutes)}</p>
+</div></section>
+<section class="blk"><div class="wrap"><article class="art">
+${a.body.map(([t, x]) => (t === 'h2' ? `<h2>${esc(x)}</h2>` : t === 'p' ? `<p>${esc(x)}</p>` : `<ul>${x.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`)).join('\n')}
+<a class="rel" href="${pagePath('ar', a.dept)}">${esc(B.related)}: ${esc(S.services.list[di].name)} ←</a>
+</article></div></section>
+<section class="cta"><div class="wrap">
+<h2>${esc(B.ctaTitle)}</h2><p>${esc(B.ctaText)}</p>
+<a class="btn" href="${wa('أهلاً تازوري، قريت مقال "' + a.h1 + '" وعايز أسأل')}" target="_blank" rel="noopener">${esc(B.cta)}</a>
+</div></section>
+<section class="blk"><div class="wrap"><h2>${esc(B.more)}</h2>
+<div class="others">${ARTICLES.filter((x) => x !== a).map((x) => `<a href="${hub}${x.slug}/">${esc(x.h1)}</a>`).join('')}</div>
+</div></section>
+</main>
+${footer(lang, u)}`;
+    write(path, html);
+  }
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: B.hubH1, url: SITE + hub, inLanguage: 'ar', publisher: ORG, blogPost: ARTICLES.map((a) => ({ '@type': 'BlogPosting', headline: a.h1, url: `${SITE}${hub}${a.slug}/`, datePublished: a.date })) }];
+  const html = `${head(lang, { title: B.hubTitle, desc: B.hubDesc, path: hub, alternates: [['ar', hub]], jsonld })}
+${header(lang, [['ar', hub]], u)}
+<main class="hub">
+<section class="hero"><img class="bg" src="/assets/services/Compass.webp" alt="" /><div class="wrap">
+<nav class="crumbs"><a href="/ar/">${esc(u.home)}</a> / ${esc(B.label)}</nav>
+<h1>${esc(B.hubH1)}</h1><p class="lead">${esc(B.hubLead)}</p>
+</div></section>
+<section class="blk"><div class="wrap"><div class="grid">
+${ARTICLES.map((a) => `<a class="card" href="${hub}${a.slug}/"><h3>${esc(a.h1)}</h3><p>${esc(a.desc)}</p><span class="more">${esc(B.read)} ←</span></a>`).join('\n')}
+</div></div></section>
+</main>
+${footer(lang, u)}`;
+  write(hub, html);
 }
 
 console.log(`departments+work: wrote ${written.length} pages`);
@@ -309,6 +370,7 @@ if (existsSync(sm)) {
   addGroup(group(hubPath), '0.8');
   for (const s of SLUGS) addGroup(group((l) => pagePath(l, s)), '0.8');
   addGroup(group(workPath), '0.9');
+  for (const p of ['/ar/blog/', ...ARTICLES.map((a) => `/ar/blog/${a.slug}/`)]) entries.push(`  <url>\n    <loc>${SITE + p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
   const xml = readFileSync(sm, 'utf8').replace('</urlset>', `${entries.join('\n')}\n</urlset>`);
   writeFileSync(sm, xml);
   console.log(`departments: added ${entries.length} URLs to sitemap.xml`);
