@@ -352,7 +352,7 @@ ${ARTICLES.map((a) => `<a class="card" href="${hub}${a.slug}/"><h3>${esc(a.h1)}<
 </div></div></section>
 </main>
 ${footer(lang, u)}`;
-  write(hub, html);
+  write(hub, html.replace('</body>', '<!-- published via GitHub auto-update -->\n</body>'));
 }
 
 console.log(`departments+work: wrote ${written.length} pages`);
