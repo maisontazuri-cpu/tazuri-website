@@ -226,6 +226,12 @@ const Work = () => {
                         </button>
                     )}
                     <a
+                        href={`${lang === 'en' ? '' : `/${lang}`}/work/`}
+                        className="px-8 py-4 rounded-full border border-white/20 hover:bg-white hover:text-black text-xs uppercase tracking-widest font-bold transition-colors"
+                    >
+                        {t.work.page}
+                    </a>
+                    <a
                         href={wa(t.work.likeMsg)}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { STRINGS } from '../src/i18n/strings.js';
 import { SITE } from './seo-meta.mjs';
 import { SLUGS, IMAGES, UI, PAGES } from './departments-content.mjs';
+import { CLIENTS, LINK_LABELS } from '../src/data/work.js';
 
 const WA = '201505901225';
 const PHONE = '+20 150 590 1225';
@@ -234,7 +235,66 @@ ${SLUGS.map((s, i) => `<a class="card" href="${pagePath(lang, s)}"><span class="
 ${footer(lang, u)}`;
   write(path, html);
 }
-console.log(`departments: wrote ${written.length} pages`);
+
+// ---------- Work (portfolio) pages: /work/, /ar/work/, /fr/work/ ----------
+const WORK = {
+  en: { title: 'Our Work | Maison Tazuri — Campaigns, Designs & Reels in Cairo', desc: 'Real designs, reels and campaigns Maison Tazuri made for fashion, beauty, healthcare, pharmacy, law and food brands in Egypt.', h1: 'Our work', lead: 'Real designs, reels and campaigns we made for our clients — fashion, beauty, healthcare, pharmacy, law and food brands in Egypt.', label: 'Work', made: 'by Maison Tazuri', cta: 'I want work like this', msg: "Hi Tazuri, I saw your work on the website and I'd like something like it for my brand" },
+  ar: { title: 'أعمالنا | ميزون تازوري — حملات وتصميمات وريلز في القاهرة', desc: 'تصميمات وريلز وحملات حقيقية عملتها ميزون تازوري لبراندات فاشون وبيوتي وطبي وصيدليات ومحاماة ومطاعم في مصر.', h1: 'أعمالنا', lead: 'تصميمات وريلز وحملات حقيقية عملناها لعملائنا — فاشون، بيوتي، طبي، صيدليات، محاماة، ومطاعم في مصر.', label: 'أعمالنا', made: 'من ميزون تازوري', cta: 'عايز شغل زي ده', msg: 'أهلاً تازوري، شفت شغلكم على الموقع وعايز حاجة زيه للبراند بتاعي' },
+  fr: { title: 'Nos réalisations | Maison Tazuri — Campagnes, créations et reels au Caire', desc: 'De vraies créations, reels et campagnes réalisés par Maison Tazuri pour des marques de mode, beauté, santé, pharmacie, droit et restauration en Égypte.', h1: 'Nos réalisations', lead: 'De vraies créations, reels et campagnes réalisés pour nos clients — mode, beauté, santé, pharmacie, droit et restauration en Égypte.', label: 'Réalisations', made: 'par Maison Tazuri', cta: 'Je veux un travail comme ça', msg: "Bonjour Tazuri, j'ai vu vos réalisations sur le site et je voudrais quelque chose de similaire pour ma marque" },
+};
+const workPath = (l) => `${prefix(l)}/work/`;
+const WORK_CSS = `.wk{columns:2;column-gap:14px}@media(min-width:800px){.wk{columns:4}}.wk>*{break-inside:avoid;margin-bottom:14px;display:block;width:100%;border-radius:18px;overflow:hidden;background:#eee}.wk img,.wk video{width:100%;display:block}.cl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}.cl a{border:1px solid rgba(17,17,17,.15);border-radius:999px;padding:6px 14px;font-size:13px}.cl a:hover{background:#111;color:#fff}.sec{color:#8ba888;font-size:12px;letter-spacing:.2em;text-transform:uppercase}html[lang=ar] .sec{letter-spacing:0}.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.jump a{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-size:14px;color:#fff}`;
+for (const lang of LANGS) {
+  const u = UI[lang]; const w = WORK[lang];
+  const path = workPath(lang);
+  const alternates = LANGS.map((l) => [l, workPath(l)]);
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: w.h1, url: SITE + path, about: CLIENTS.map((c) => ({ '@type': 'Organization', name: c.name[lang], ...(c.links ? { sameAs: Object.values(c.links) } : {}) })), publisher: ORG }];
+  const html = `${head(lang, { title: w.title, desc: w.desc, path, alternates, jsonld }).replace('</style>', WORK_CSS + '</style>')}
+${header(lang, alternates, u)}
+<main>
+<section class="hero"><img class="bg" src="/assets/services/Media-Production.webp" alt="" /><div class="wrap">
+<nav class="crumbs"><a href="${homePath(lang)}">${esc(u.home)}</a> / ${esc(w.label)}</nav>
+<span class="kicker">Maison Tazuri</span>
+<h1>${esc(w.h1)}</h1>
+<p class="lead">${esc(w.lead)}</p>
+<nav class="jump">${CLIENTS.map((c) => `<a href="#${c.key}">${esc(c.name[lang])}</a>`).join('')}</nav>
+</div></section>
+${CLIENTS.map((c) => `<section class="blk" id="${c.key}"><div class="wrap">
+<span class="sec">${esc(c.sector[lang])}</span>
+<h2 style="margin:8px 0 0">${esc(c.name[lang])}</h2>
+${c.links ? `<div class="cl" dir="ltr">${Object.entries(c.links).map(([k, h]) => `<a href="${h}" target="_blank" rel="noopener">${LINK_LABELS[k]} ↗</a>`).join('')}</div>` : '<div style="height:24px"></div>'}
+<div class="wk">${c.items.map((it) => it.type === 'video'
+    ? `<video controls preload="none" playsinline poster="/assets/work/${it.id}.webp" src="/assets/work/${it.id}.mp4" aria-label="${esc(c.name[lang])} — ${esc(c.sector[lang])}"></video>`
+    : `<a href="/assets/work/${it.id}.webp" target="_blank" rel="noopener"><img loading="lazy" src="/assets/work/${it.id}-s.webp" width="540" height="675" alt="${esc(c.name[lang])} — ${esc(c.sector[lang])} ${esc(w.made)}" /></a>`).join('')}</div>
+</div></section>`).join('\n')}
+<section class="cta"><div class="wrap">
+<h2>${esc(u.ctaTitle)}</h2><p>${esc(u.ctaText)}</p>
+<a class="btn" href="${wa(w.msg)}" target="_blank" rel="noopener">${esc(w.cta)}</a>
+</div></section>
+</main>
+${footer(lang, u)}`;
+  write(path, html);
+}
+
+// ---------- Ready-made text inside the home pages (Google reads it before the app starts) ----------
+for (const lang of LANGS) {
+  const file = `dist${homePath(lang)}index.html`;
+  if (!existsSync(file)) continue;
+  const S = STRINGS[lang]; const u = UI[lang];
+  const block = `<div style="background:#0a0a0a;color:#fcfcf9;min-height:100vh;padding:48px 24px;font-family:sans-serif;line-height:1.7">
+<h1>Maison Tazuri — ${esc({ en: 'Creative & marketing agency in Cairo', ar: 'وكالة دعاية وتسويق في القاهرة', fr: 'Agence créative et marketing au Caire' }[lang])}</h1>
+<p>${esc(u.hubLead)}</p>
+<h2>${esc(u.departments)}</h2>
+<ul>${SLUGS.map((s, i) => `<li><a style="color:#8ba888" href="${pagePath(lang, s)}">${esc(S.services.list[i].name)}</a> — ${esc(S.services.list[i].desc)}</li>`).join('')}</ul>
+<h2><a style="color:#8ba888" href="${workPath(lang)}">${esc(WORK[lang].h1)}</a></h2>
+<p>${CLIENTS.map((c) => esc(c.name[lang])).join(' · ')}</p>
+<p>${esc(S.contact.address)} · ${esc(S.contact.hours)} · <a style="color:#8ba888" href="https://wa.me/${WA}">${PHONE}</a> · ${EMAIL}</p>
+</div>`;
+  const h = readFileSync(file, 'utf8').replace('<div id="root"></div>', `<div id="root">${block}</div>`);
+  writeFileSync(file, h);
+}
+
+console.log(`departments+work: wrote ${written.length} pages`);
 
 // Add the new pages to the sitemap (with their language versions).
 const sm = 'dist/sitemap.xml';
@@ -248,6 +308,7 @@ if (existsSync(sm)) {
   };
   addGroup(group(hubPath), '0.8');
   for (const s of SLUGS) addGroup(group((l) => pagePath(l, s)), '0.8');
+  addGroup(group(workPath), '0.9');
   const xml = readFileSync(sm, 'utf8').replace('</urlset>', `${entries.join('\n')}\n</urlset>`);
   writeFileSync(sm, xml);
   console.log(`departments: added ${entries.length} URLs to sitemap.xml`);

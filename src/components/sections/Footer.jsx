@@ -38,6 +38,7 @@ const Footer = ({ onOpenProfile }) => {
                     <p>{f.rights}</p>
                     <div className="flex gap-8 md:gap-12">
                         <a href={`${lang === 'en' ? '' : `/${lang}`}/services/`} className="hover:text-white transition-colors">{t.services.hub}</a>
+                        <a href={`${lang === 'en' ? '' : `/${lang}`}/work/`} className="hover:text-white transition-colors">{t.work.page}</a>
                         <a href="/privacy/" className="hover:text-white transition-colors">{f.privacy}</a>
                     </div>
                 </div>
